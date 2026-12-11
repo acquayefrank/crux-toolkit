@@ -1,0 +1,72 @@
+# Phase 1 triage (specs/2026-10-31-triage-open-issues/plan.md step 5):
+# run the needs-platform repros on macOS and Windows against upstream
+# master's own packaged build (main.yml run 45115241570, master @ b8166f05d).
+# Runs only on pushes to this branch or by hand; meant for the fork only.
+name: triage-platform
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [triage-platform-runs]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  repro:
+    name: repros (${{ matrix.os }})
+    if: github.repository != 'crux-toolkit/crux-toolkit'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            artifact: crux-5.0.0.b8166f0.macos-15
+            issues: "318 442 488 416"
+          - os: windows-2022
+            artifact: crux-5.0.0.b8166f0.windows
+            issues: "318 442 488"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - name: Download upstream master build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tmp="$RUNNER_TEMP"
+          command -v cygpath > /dev/null && tmp="$(cygpath -u "$RUNNER_TEMP")"
+          dl="$tmp/crux-dl"
+          gh run download 45115241570 -R crux-toolkit/crux-toolkit -n "${{ matrix.artifact }}" -D "$dl"
+          (cd "$dl" && for z in *.zip; do python -m zipfile -e "$z" .; done)
+          crux="$(find "$dl" -type f \( -name crux -o -name crux.exe \) | head -1)"
+          chmod +x "$crux"
+          echo "CRUX=$crux" >> "$GITHUB_ENV"
+          "$crux" version
+
+      - name: Install cucumber (for #416)
+        if: runner.os == 'macOS'
+        run: |
+          brew install cucumber-ruby
+          python3 -m pip install --break-system-packages numpy pandas || python3 -m pip install numpy pandas
+
+      - name: Run repros
+        shell: bash
+        run: |
+          for n in ${{ matrix.issues }}; do
+            echo "::group::issue $n"
+            test/triage/run.sh "$n" || echo "run.sh $n exit=$?"
+            echo "::endgroup::"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triage-${{ matrix.os }}
+          path: test/triage/issue-*/output.txt
