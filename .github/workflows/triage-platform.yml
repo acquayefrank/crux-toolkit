@@ -25,7 +25,7 @@ jobs:
           # (run 48751876783); #318 and #416 were reported on Intel Macs.
           - os: macos-15-intel
             artifact: crux-5.0.0.b8166f0.macos-15-intel
-            issues: "318 442 488 416"
+            issues: "416"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -53,6 +53,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           brew install cucumber-ruby
+          "$(brew --prefix ruby)/bin/gem" install rspec || gem install rspec
+          echo "$(brew --prefix ruby)/bin" >> "$GITHUB_PATH"
           python3 -m pip install --break-system-packages numpy pandas || python3 -m pip install numpy pandas
 
       - name: Run repros
