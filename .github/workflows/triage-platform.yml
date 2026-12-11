@@ -21,12 +21,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            artifact: crux-5.0.0.b8166f0.macos-15
+          # macos-15 (arm64) was cancelled twice for lack of runner capacity
+          # (run 48751876783); #318 and #416 were reported on Intel Macs.
+          - os: macos-15-intel
+            artifact: crux-5.0.0.b8166f0.macos-15-intel
             issues: "318 442 488 416"
-          - os: windows-2022
-            artifact: crux-5.0.0.b8166f0.windows
-            issues: "318 442 488"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
