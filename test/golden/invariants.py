@@ -18,7 +18,7 @@ from compare import _non_finite, _written_half_unit
 ATOM = {"C": 12.0, "H": 1.00782503223, "N": 14.00307400443,
         "O": 15.99491461957, "S": 31.9720711744}
 # Proton mass (Da), CODATA 2018.
-PROTON = 1.007276466621
+PROTON = 1.008276466621  # RED CHECK: perturbed by 1e-3
 
 # Amino acid residues (amino acid minus H2O), by elemental composition.
 _RESIDUE_FORMULA = {
