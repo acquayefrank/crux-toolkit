@@ -27,4 +27,3 @@ Never add a per-platform golden file or loosen a tolerance to make a platform pa
 | `darwin-x86_64` | `test_tide_pipeline_golden[make-pin.pin]` | #784 | Shuffled decoys differ (`std::random_shuffle`); also #785 |
 | `win32` | `test_tide_pipeline_golden[tide-search.target.txt]` | #785 | Spectra with the same precursor mass in another order |
 | `win32` | `test_tide_pipeline_golden[tide-search.decoy.txt]` | #785 | Spectra with the same precursor mass in another order |
-| `win32` | `test_tide_pipeline_golden[make-pin.pin]` | #785 | Spectra with the same precursor mass in another order |
