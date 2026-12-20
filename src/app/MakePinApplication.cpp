@@ -102,7 +102,8 @@ int MakePinApplication::main(const vector<string>& paths) {
        target_collection->getMatchTotal(), decoy_collection->getMatchTotal());
   carp(CARP_INFO, "Maximum observed charge is %d.", max_charge);
 
-  useTargetExperimentSizeForDecoys(target_collection, separate_decoys);
+  // RED CHECK: fix disabled
+  // useTargetExperimentSizeForDecoys(target_collection, separate_decoys);
   if (Params::GetInt("max-charge-feature") != 0) {
     max_charge = Params::GetInt("max-charge-feature");
     carp(CARP_INFO, "Maximum charge feature set to %d.", max_charge);
